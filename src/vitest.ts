@@ -143,6 +143,18 @@ export default defineConfig({
 		// Blank-line layout is oxfmt's job.
 		'vitest/padding-around-after-all-blocks': 'off',
 		// Blank-line layout is oxfmt's job.
+		'vitest/padding-around-after-each-blocks': 'off',
+		// Blank-line layout is oxfmt's job.
+		'vitest/padding-around-all': 'off',
+		// Blank-line layout is oxfmt's job.
+		'vitest/padding-around-before-all-blocks': 'off',
+		// Blank-line layout is oxfmt's job.
+		'vitest/padding-around-before-each-blocks': 'off',
+		// Blank-line layout is oxfmt's job.
+		'vitest/padding-around-describe-blocks': 'off',
+		// Blank-line layout is oxfmt's job.
+		'vitest/padding-around-expect-groups': 'off',
+		// Blank-line layout is oxfmt's job.
 		'vitest/padding-around-test-blocks': 'off',
 		// One matcher stating the full contract (count + args) beats two that can
 		// drift apart.
