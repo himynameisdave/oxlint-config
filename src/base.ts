@@ -1175,6 +1175,8 @@ export default defineConfig({
 		'jsdoc/require-throws-description': 'error',
 		// A @yields with no description doesn't say what comes out.
 		'jsdoc/require-yields-description': 'error',
+		// A @template with no description names a type param the signature already shows.
+		'jsdoc/require-template-description': 'error',
 		// @access/@public/@private validation — on, since wrong access tags mislead.
 		'jsdoc/check-access': 'error',
 		// @param with no name/description is an empty tag — either fill it or delete it.

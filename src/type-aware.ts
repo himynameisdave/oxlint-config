@@ -69,6 +69,9 @@ export default defineConfig({
 		'typescript/no-unnecessary-type-conversion': 'error',
 		// A type param used once constrains nothing — inline it.
 		'typescript/no-unnecessary-type-parameters': 'error',
+		// Structural typing lets a look-alike object pose as a class instance, so
+		// instanceof checks and private-field access fail at runtime.
+		'typescript/no-unsafe-class-instance-assignment': 'error',
 		// Raw numbers or strings assigned to an enum bypass its member constraints.
 		'typescript/no-unsafe-enum-assignment': 'error',
 		// enumValue === "raw string" bypasses the enum's whole point.
