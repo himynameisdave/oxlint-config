@@ -43,8 +43,8 @@ export default defineConfig({
 		'typescript/no-generated-empty-object-type': 'error',
 		// setTimeout("string") — the type-aware twin of the base rule (see off below).
 		'typescript/no-implied-eval': 'error',
-		// void x to discard a value the type system says is already void.
-		'typescript/no-meaningless-void-operator': 'error',
+		// void on something already void or never discards nothing.
+		'typescript/no-meaningless-void-operator': ['error', { checkNever: true }],
 		// A promise where a boolean/void is expected (if (asyncCheck()) — always truthy).
 		'typescript/no-misused-promises': 'error',
 		// Spreading a Promise/function/Map into an object silently produces garbage.
@@ -63,8 +63,8 @@ export default defineConfig({
 		'typescript/no-unnecessary-template-expression': 'error',
 		// Type args matching the defaults restate the obvious.
 		'typescript/no-unnecessary-type-arguments': 'error',
-		// `as T` where the value is already T teaches readers to ignore assertions.
-		'typescript/no-unnecessary-type-assertion': 'error',
+		// `as T` on a value already T (`as const` included) teaches readers to ignore assertions.
+		'typescript/no-unnecessary-type-assertion': ['error', { checkLiteralConstAssertions: true }],
 		// String(alreadyString) — conversion of a value already that type.
 		'typescript/no-unnecessary-type-conversion': 'error',
 		// A type param used once constrains nothing — inline it.
@@ -82,9 +82,12 @@ export default defineConfig({
 		'typescript/no-useless-default-assignment': 'error',
 		// x as T where x! expresses exactly "remove null" — say the narrower thing.
 		'typescript/non-nullable-type-assertion-style': 'error',
-		// throw of non-Error values loses stack traces (type-aware big sibling of
-		// eslint/no-throw-literal, which is off below).
-		'typescript/only-throw-error': 'error',
+		// throw of a non-Error loses the stack, and `any`/`unknown` could be anything (type-aware
+		// big sibling of eslint/no-throw-literal, which is off below).
+		'typescript/only-throw-error': [
+			'error',
+			{ allowThrowingAny: false, allowThrowingUnknown: false }
+		],
 		// filter(...)[0] over the whole array; find stops early (supersedes unicorn's twin, off below).
 		'typescript/prefer-find': 'error',
 		// indexOf !== -1 is includes, with types (supersedes unicorn's twin, off below).
@@ -147,8 +150,9 @@ export default defineConfig({
 		'typescript/strict-boolean-expressions': 'off',
 		// Returning a value from a void-typed callback gets silently discarded.
 		'typescript/strict-void-return': 'error',
-		// A switch on a union that misses a member compiles today, breaks when the union grows.
-		'typescript/switch-exhaustiveness-check': 'error',
+		// A switch that misses a union member, or has no default over a plain string/number,
+		// drops cases silently.
+		'typescript/switch-exhaustiveness-check': ['error', { requireDefaultForNonUnion: true }],
 		// Passing obj.method unbound loses `this` at the callsite.
 		'typescript/unbound-method': 'error',
 		// catch (e: unknown) in callbacks — forces narrowing instead of assuming Error.
