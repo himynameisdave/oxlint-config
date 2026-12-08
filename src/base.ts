@@ -54,14 +54,14 @@ export default defineConfig({
 		'eslint/no-class-assign': 'error',
 		// x === -0 passes for +0 too; Object.is is the real check.
 		'eslint/no-compare-neg-zero': 'error',
-		// Assignment in a condition is almost always a typo'd comparison.
-		'eslint/no-cond-assign': 'error',
+		// Assignment in a condition is almost always a typo'd comparison; parens don't excuse it.
+		'eslint/no-cond-assign': ['error', 'always'],
 		// Reassigning a const throws at runtime.
 		'eslint/no-const-assign': 'error',
 		// Expressions like `x === y || z` with constant halves are always bugs.
 		'eslint/no-constant-binary-expression': 'error',
-		// while(true) is fine only when intentional; constant conditions usually aren't.
-		'eslint/no-constant-condition': 'error',
+		// A constant condition is a bug or a hidden exit; `for (;;)` says "forever" on purpose.
+		'eslint/no-constant-condition': ['error', { checkLoops: 'all' }],
 		// Control characters in regexes are invisible and almost never intended.
 		'eslint/no-control-regex': 'error',
 		// debugger statements must not ship.
@@ -86,8 +86,8 @@ export default defineConfig({
 		'eslint/no-eval': 'error',
 		// Reassigning the caught error loses the original failure.
 		'eslint/no-ex-assign': 'error',
-		// !!x in a boolean context is redundant noise.
-		'eslint/no-extra-boolean-cast': 'error',
+		// !!x in a boolean context is redundant noise, including as a || or && operand there.
+		'eslint/no-extra-boolean-cast': ['error', { enforceForInnerExpressions: true }],
 		// Reassigning a function declaration confuses hoisting and readers.
 		'eslint/no-func-assign': 'error',
 		// Assigning to window/globalThis members clobbers shared state.
@@ -126,18 +126,30 @@ export default defineConfig({
 		'eslint/no-unreachable': 'error',
 		// return/throw in finally silently overrides the try block's result.
 		'eslint/no-unsafe-finally': 'error',
-		// !x in instanceof/in negates the operand, not the expression.
-		'eslint/no-unsafe-negation': 'error',
-		// (a?.b).c throws when a is nullish — optional chain gives false safety.
-		'eslint/no-unsafe-optional-chaining': 'error',
+		// !x before in, instanceof or < negates the operand, not the expression.
+		'eslint/no-unsafe-negation': ['error', { enforceForOrderingRelations: true }],
+		// (a?.b).c throws and a?.b + 1 is NaN when a is nullish: false safety.
+		'eslint/no-unsafe-optional-chaining': ['error', { disallowArithmeticOperators: true }],
 		// An expression statement that does nothing is a lost assignment or call.
 		'eslint/no-unused-expressions': 'error',
 		// Labels that nothing jumps to are dead weight.
 		'eslint/no-unused-labels': 'error',
 		// Unused private members are unreachable dead code.
 		'eslint/no-unused-private-class-members': 'error',
-		// Unused variables hide refactoring leftovers and typos.
-		'eslint/no-unused-vars': 'error',
+		// Unused variables hide refactoring leftovers and typos. A leading _ marks the deliberate
+		// ones; passing any options drops that default, so the four patterns are restated.
+		'eslint/no-unused-vars': [
+			'error',
+			{
+				args: 'all',
+				reportUsedIgnorePattern: true,
+				reportVarsOnlyUsedAsTypes: true,
+				argsIgnorePattern: '^_',
+				varsIgnorePattern: '^_',
+				caughtErrorsIgnorePattern: '^_',
+				destructuredArrayIgnorePattern: '^_'
+			}
+		],
 		// Backreferences to groups that can't have matched are always empty.
 		'eslint/no-useless-backreference': 'error',
 		// catch { throw e } is a no-op that destroys stack usefulness signals.
@@ -150,10 +162,10 @@ export default defineConfig({
 		'eslint/no-with': 'error',
 		// A generator that never yields should be a function.
 		'eslint/require-yield': 'error',
-		// x === NaN is always false; isNaN/Number.isNaN is the real check.
-		'eslint/use-isnan': 'error',
-		// typeof x === "strnig" typos silently never match.
-		'eslint/valid-typeof': 'error',
+		// x === NaN is always false and indexOf(NaN) is always -1; use Number.isNaN.
+		'eslint/use-isnan': ['error', { enforceForIndexOf: true }],
+		// typeof x === "strnig" never matches; requiring literals keeps every comparison checkable.
+		'eslint/valid-typeof': ['error', { requireStringLiterals: true }],
 
 		/* ================================================================== *
 		 * eslint — suspicious
@@ -177,22 +189,22 @@ export default defineConfig({
 		'eslint/no-unexpected-multiline': 'error',
 		// A loop condition never touched inside the loop never exits.
 		'eslint/no-unmodified-loop-condition': 'error',
-		// cond ? true : false is just Boolean(cond).
-		'eslint/no-unneeded-ternary': 'error',
+		// cond ? true : false is Boolean(cond), and x ? x : y is x || y.
+		'eslint/no-unneeded-ternary': ['error', { defaultAssignment: false }],
 		// "a" + "b" between literals should be one literal.
 		'eslint/no-useless-concat': 'error',
 		// A constructor that only calls super() is implicit anyway.
 		'eslint/no-useless-constructor': 'error',
-		// Rethrowing a new error without `cause` erases the original stack.
-		'eslint/preserve-caught-error': 'error',
+		// Rethrowing a new error without `cause` erases the original stack, so catch must bind it.
+		'eslint/preserve-caught-error': ['error', { requireCatchParameter: true }],
 
 		/* ================================================================== *
 		 * eslint — pedantic
 		 * ================================================================== */
-		// A setter without a getter makes a write-only property — usually a mistake.
-		'eslint/accessor-pairs': 'error',
-		// map/filter callbacks that forget to return produce arrays of undefined.
-		'eslint/array-callback-return': 'error',
+		// A setter without a getter is a write-only property, in objects, classes and types alike.
+		'eslint/accessor-pairs': ['error', { enforceForTSTypes: true }],
+		// map/filter that forget to return yield undefined; a value returned to forEach is dropped.
+		'eslint/array-callback-return': ['error', { checkForEach: true }],
 		// == coerces operands unpredictably; === says what it means.
 		'eslint/eqeqeq': 'error',
 		// One class per file keeps modules focused; tests are exempt (override below).
@@ -211,10 +223,10 @@ export default defineConfig({
 		'eslint/no-case-declarations': 'error',
 		// Returning a value from a constructor is discarded (or hijacks `new`).
 		'eslint/no-constructor-return': 'error',
-		// `return x; else return y` — the else is dead ceremony.
-		'eslint/no-else-return': 'error',
-		// Silent case fallthrough is the classic switch bug; comment it if intended.
-		'eslint/no-fallthrough': 'error',
+		// After a return, an else (or else if) is dead ceremony.
+		'eslint/no-else-return': ['error', { allowElseIf: false }],
+		// Silent case fallthrough is the classic switch bug, and a stale "falls through" comment lies.
+		'eslint/no-fallthrough': ['error', { reportUnusedFallthroughComment: true }],
 		// Inline comments are fine — position of a comment isn't a defect.
 		'eslint/no-inline-comments': 'off',
 		// Function declarations inside blocks hoist differently across engines.
@@ -241,9 +253,8 @@ export default defineConfig({
 		'eslint/no-throw-literal': 'error',
 		// A bare return at the end of a function is dead code.
 		'eslint/no-useless-return': 'error',
-		// TODO/FIXME are legitimate workflow markers; banning them just renames them.
-		// (Stricter cacographer config had this on via category — deliberate deviation.)
-		'eslint/no-warning-comments': 'off',
+		// A TODO in merged code is unfinished work parked where nobody tracks it; file an issue.
+		'eslint/no-warning-comments': 'error',
 		// parseInt without a radix guesses base from the string's shape.
 		'eslint/radix': 'error',
 		// The u flag makes regexes treat astral chars correctly and rejects bad escapes.
@@ -296,8 +307,8 @@ export default defineConfig({
 		'eslint/id-match': 'off',
 		// `let x;` then assign-in-branches is a legitimate pattern.
 		'eslint/init-declarations': 'off',
-		// x = x || y has a ??=/||= spelling now.
-		'eslint/logical-assignment-operators': 'error',
+		// x = x || y and if (!x) x = y both have an ||= spelling.
+		'eslint/logical-assignment-operators': ['error', 'always', { enforceForIfStatements: true }],
 		// Beyond 5 params, nobody remembers the order — take an options object.
 		'eslint/max-params': ['error', { max: 5 }],
 		// Statement-count caps are line-count caps with extra steps.
@@ -363,8 +374,8 @@ export default defineConfig({
 		'eslint/prefer-object-spread': 'error',
 		// reject("nope") produces rejections with no stack; reject(new Error(...)).
 		'eslint/prefer-promise-reject-errors': 'error',
-		// new RegExp("static") should be /static/ — literals get syntax checking at parse.
-		'eslint/prefer-regex-literals': 'error',
+		// /static/ gets syntax checking at parse; new RegExp("static") and new RegExp(/x/) are noise.
+		'eslint/prefer-regex-literals': ['error', { disallowRedundantWrapping: true }],
 		// arguments is array-like legacy; rest params are real arrays.
 		'eslint/prefer-rest-params': 'error',
 		// fn.apply(null, args) is fn(...args).
@@ -393,7 +404,7 @@ export default defineConfig({
 		'eslint/no-alert': 'error',
 		// Bitwise ops are legitimate (hashing, flags, graphics); oxc/bad-bitwise-operator catches typos.
 		'eslint/no-bitwise': 'off',
-		// console output is debugging residue in app code; tests exempt via override.
+		// console output is debugging residue, in tests as much as in app code.
 		'eslint/no-console': 'error',
 		// Obscure rule about /=/ regexes; a parenthesized regex is not clearer.
 		'eslint/no-div-regex': 'off',
@@ -419,8 +430,8 @@ export default defineConfig({
 		'eslint/no-restricted-imports': 'off',
 		// No-op without a project-specific list.
 		'eslint/no-restricted-properties': 'off',
-		// The comma operator hides side effects in expression position.
-		'eslint/no-sequences': 'error',
+		// The comma operator hides side effects, and wrapping it in parens doesn't reveal them.
+		'eslint/no-sequences': ['error', { allowInParentheses: false }],
 		// undefined as a value is normal JS; unicorn/no-useless-undefined trims the noise cases.
 		'eslint/no-undefined': 'off',
 		// TDZ errors and hoisting confusion; declare before use.
@@ -433,14 +444,14 @@ export default defineConfig({
 		'eslint/unicode-bom': 'error',
 
 		/* ================================================================== *
-		 * eslint — nursery (all off: not stabilized in oxlint yet)
+		 * eslint — nursery (not stabilized in oxlint yet; on only where proven)
 		 * ================================================================== */
 		// Nursery + no-op without a project-specific list.
 		'eslint/no-restricted-exports': 'off',
 		// TypeScript already errors on unknown identifiers; this duplicates tsc, with false positives.
 		'eslint/no-undef': 'off',
-		// Nursery: revisit when stabilized.
-		'eslint/no-unreachable-loop': 'off',
+		// Nursery, on anyway: a loop that always exits on its first pass is always a bug.
+		'eslint/no-unreachable-loop': 'error',
 		// Nursery: revisit when stabilized.
 		'eslint/no-useless-assignment': 'off',
 
@@ -485,8 +496,8 @@ export default defineConfig({
 		/* ================================================================== *
 		 * typescript — pedantic
 		 * ================================================================== */
-		// A ts-ignore directive hides errors forever; ts-expect-error (with description) self-expires.
-		'typescript/ban-ts-comment': 'error',
+		// ts-ignore hides errors forever; ts-expect-error self-expires, and its reason must say something.
+		'typescript/ban-ts-comment': ['error', { minimumDescriptionLength: 10 }],
 		// Deprecated upstream — split into no-wrapper-object-types/no-empty-object-type (both on).
 		'typescript/ban-types': 'off',
 		// The Function type accepts any callable with any args; write a signature.
@@ -608,10 +619,10 @@ export default defineConfig({
 		'unicorn/no-accessor-recursion': 'error',
 		// arr.fill({}) shares ONE object across every slot.
 		'unicorn/no-array-fill-with-reference-type': 'error',
-		// reverse() mutates in place; toReversed() doesn't surprise the other holder.
-		'unicorn/no-array-reverse': 'error',
-		// sort() mutates and compares as strings by default; toSorted(comparator).
-		'unicorn/no-array-sort': 'error',
+		// reverse() mutates in place, bare statement included; toReversed() doesn't surprise anyone.
+		'unicorn/no-array-reverse': ['error', { allowExpressionStatement: false }],
+		// sort() mutates, bare statement included, and compares as strings; toSorted(comparator).
+		'unicorn/no-array-sort': ['error', { allowExpressionStatement: false }],
 		// new Array().with() on sparse arrays behaves unexpectedly.
 		'unicorn/no-confusing-array-with': 'error',
 		// instanceof breaks across realms/iframes for builtins; use type-specific checks.
@@ -874,10 +885,10 @@ export default defineConfig({
 		'unicorn/prefer-number-properties': 'error',
 
 		/* ================================================================== *
-		 * unicorn — nursery (off: not stabilized)
+		 * unicorn — nursery (not stabilized; on only where proven)
 		 * ================================================================== */
-		// Nursery: revisit when stabilized.
-		'unicorn/no-useless-iterator-to-array': 'off',
+		// Nursery, on anyway: materializing an iterator for a call that accepts iterators is waste.
+		'unicorn/no-useless-iterator-to-array': 'error',
 
 		/* ================================================================== *
 		 * oxc — correctness
@@ -1029,8 +1040,8 @@ export default defineConfig({
 		'import/no-cycle': 'error',
 		// Frameworks require default exports (routes, configs, Svelte); can't ban globally.
 		'import/no-default-export': 'off',
-		// require(variable) defeats static analysis and bundling.
-		'import/no-dynamic-require': 'error',
+		// require(variable) and import(variable) defeat static analysis and bundling.
+		'import/no-dynamic-require': ['error', { esmodule: true }],
 		// ../ imports are normal; path aliases are a per-project choice.
 		'import/no-relative-parent-imports': 'off',
 		// loader!./file syntax is webpack-specific and non-portable.
@@ -1049,8 +1060,8 @@ export default defineConfig({
 		/* ================================================================== *
 		 * promise — correctness
 		 * ================================================================== */
-		// Calling a node-style callback inside a promise chain mixes error channels.
-		'promise/no-callback-in-promise': 'error',
+		// A node-style callback inside a promise chain (setTimeout or not) mixes error channels.
+		'promise/no-callback-in-promise': ['error', { timeoutsErr: true }],
 		// Promise.all is static-only; new Promise.all() throws.
 		'promise/no-new-statics': 'error',
 		// Promise.all(notAnArray) rejects at runtime.
@@ -1094,10 +1105,10 @@ export default defineConfig({
 		'promise/spec-only': 'off',
 
 		/* ================================================================== *
-		 * promise — nursery (off: not stabilized)
+		 * promise — nursery (not stabilized; on only where proven)
 		 * ================================================================== */
-		// Nursery: revisit when stabilized.
-		'promise/no-return-in-finally': 'off',
+		// Nursery, on anyway: a value returned from .finally() is silently ignored.
+		'promise/no-return-in-finally': 'error',
 
 		/* ================================================================== *
 		 * node
@@ -1145,8 +1156,8 @@ export default defineConfig({
 		// A `/** */` documents nothing — the require-*-description bar applied to the
 		// whole block. Fixer on: oxfmt reflows comments but never deletes them.
 		'jsdoc/no-blank-blocks': ['error', { enableFixer: true }],
-		// Defaults documented in JSDoc drift from the code's actual defaults.
-		'jsdoc/no-defaults': 'error',
+		// JSDoc defaults drift from the real ones, and [name] optionality is TypeScript's job.
+		'jsdoc/no-defaults': ['error', { noOptionalParamNames: true }],
 		// Demanding @property blocks on every typedef is ceremony; completeness
 		// rules below govern the ones you write.
 		'jsdoc/require-property': 'off',
@@ -1161,7 +1172,7 @@ export default defineConfig({
 		// If you document SOME params you must document them all — a partial list
 		// reads as complete and misleads. One-line description-only docs stay legal
 		// (ignoreWhenAllParamsMissing), which is what keeps this off internal code's back.
-		'jsdoc/require-param': ['error', { ignoreWhenAllParamsMissing: true }],
+		'jsdoc/require-param': ['error', { ignoreWhenAllParamsMissing: true, checkConstructors: true }],
 		// A @param with no description is a name the signature already shows.
 		'jsdoc/require-param-description': 'error',
 		// A @param with no name can't be matched to a parameter.
@@ -1200,13 +1211,10 @@ export default defineConfig({
 			}
 		},
 		{
-			// Tests trade some rigor for expressiveness: console output for debugging,
-			// any/! for constructing intentionally-invalid fixtures, multiple tiny
-			// classes for scenario setup.
+			// Tests trade some rigor for expressiveness: ! for reaching into fixtures,
+			// multiple tiny classes for scenario setup.
 			files: ['**/*.test.ts', '**/*.spec.ts', 'tests/**/*.ts', '**/testUtils.ts'],
 			rules: {
-				'eslint/no-console': 'off',
-				'typescript/no-explicit-any': 'off',
 				'typescript/no-non-null-assertion': 'off',
 				'eslint/max-classes-per-file': 'off',
 				// Type-aware rule: only fires for consumers who also extend type-aware.ts.

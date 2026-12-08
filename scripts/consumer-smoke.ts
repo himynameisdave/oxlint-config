@@ -101,23 +101,25 @@ const FIXTURES = [
 			'\n' +
 			'export { load };\n'
 	},
-	// Proves the svelte override applies: a never-reassigned `let` (prefer-const would
+	// Proves the svelte override applies: a namespace import (import/no-namespace would
 	// fire without the override) plus a `var` the override does not touch.
 	{
 		path: 'src/routes/+page.svelte',
 		content:
 			'<script lang="ts">\n' +
-			'\tlet count = $state(0);\n' +
-			'\tvar sentinel = count;\n' +
+			"\timport * as dialog from './dialog';\n" +
+			'\tvar sentinel = dialog.title;\n' +
 			'\texport { sentinel };\n' +
 			'</script>\n' +
 			'\n' +
-			'<p>{count}</p>\n'
+			'<p>{sentinel}</p>\n'
 	},
-	// Proves the base test-file override applies: no-console suppressed, no-var not.
+	// Proves the base test-file override applies: no-non-null-assertion suppressed,
+	// no-var not.
 	{
 		path: 'src/util.test.ts',
-		content: "console.log('hi');\nvar probe = 1;\nexport default probe;\n"
+		content:
+			'declare const maybe: string | undefined;\nvar probe = maybe!;\nexport default probe;\n'
 	},
 	// Proves the vitest add-on reaches a consumer: a committed .only must fail CI.
 	{
@@ -294,13 +296,13 @@ expectRule(
 expectSuppressed(
 	diagnostics,
 	'src/routes/+page.svelte',
-	'prefer-const',
+	'no-namespace',
 	'the svelte.ts override applies to .svelte files'
 );
 expectSuppressed(
 	diagnostics,
 	'src/util.test.ts',
-	'no-console',
+	'no-non-null-assertion',
 	"the base config's test-file override applies"
 );
 expectRule(

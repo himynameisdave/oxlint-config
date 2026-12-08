@@ -49,12 +49,9 @@ const EXCLUDED_PLUGINS: Record<string, string> = {
 // unknown identifiers) outlives promotion, so promotion shouldn't nag.
 const NURSERY_WATCH = [
 	'eslint/no-restricted-exports',
-	'eslint/no-unreachable-loop',
 	'eslint/no-useless-assignment',
-	'unicorn/no-useless-iterator-to-array',
 	'import/export',
-	'import/named',
-	'promise/no-return-in-finally'
+	'import/named'
 ];
 const ANCHOR = 'interface DummyRuleMap {';
 const CATEGORIES = [

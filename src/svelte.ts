@@ -20,13 +20,9 @@ export default defineConfig({
 		{
 			files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
 			rules: {
-				// Svelte 5 runes ($state, $derived, $props) declare reactive state with
-				// `let` (the compiler reassigns it), so const-ifying is a false positive.
-				'eslint/prefer-const': 'off',
-				// Rune destructuring (`let { data } = $props()`) trips the same way.
+				// Rune destructuring (`let { data } = $props()`) is compiler syntax, not a
+				// plain assignment to restyle.
 				'eslint/prefer-destructuring': 'off',
-				// Component modules commonly hold a component + tiny helper classes.
-				'eslint/max-classes-per-file': 'off',
 				// import * as Dialog is the compound-component idiom (shadcn-svelte,
 				// bits-ui): <Dialog.Root><Dialog.Trigger/> needs the namespace.
 				'import/no-namespace': 'off'

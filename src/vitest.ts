@@ -50,9 +50,8 @@ export default defineConfig({
 		// Under test.concurrent, the global expect's snapshot state races; the
 		// local context expect is the only reliable one.
 		'vitest/require-local-test-context-for-concurrent-snapshots': 'error',
-		// Untyped vi.fn() is (...args: any[]) => any, so wrong call shapes in
-		// assertions pass silently.
-		'vitest/require-mock-type-parameters': 'error',
+		// Untyped vi.fn() or vi.importActual() is any, so wrong call shapes pass silently.
+		'vitest/require-mock-type-parameters': ['error', { checkImportFunctions: true }],
 		// Bare toThrow() passes on ANY error; asserting the message pins which
 		// failure you actually meant.
 		'vitest/require-to-throw-message': 'error',
