@@ -7,8 +7,8 @@ import { defineConfig } from 'oxlint';
  * a reason. Categories are all `"off"` — nothing is enabled implicitly, so this
  * file is the complete, greppable inventory of what is enforced.
  *
- * Severity policy: `"error"` or `"off"`, never `"warn"` — warnings are noise
- * that scroll by unfixed. Run with `--deny-warnings` anyway.
+ * Severity policy: `"error"` or `"off"`, never `"warn"` (warnings are noise
+ * that scroll by unfixed). `options.denyWarnings` enforces it for consumers too.
  *
  * Type-aware rules (requiring `--type-aware` + `oxlint-tsgolint`) live in
  * `type-aware.ts`, not here.
@@ -23,6 +23,13 @@ export default defineConfig({
 		style: 'off',
 		restriction: 'off',
 		nursery: 'off'
+	},
+	// Both are inherited through `extends` (verified on 1.96), so consumers need no CLI flags.
+	options: {
+		// A stale oxlint-disable is a standing hole in the fence.
+		reportUnusedDisableDirectives: 'error',
+		// A consumer override that says `warn` still has to fail the run.
+		denyWarnings: true
 	},
 	plugins: ['typescript', 'unicorn', 'oxc', 'import', 'promise', 'node', 'jsdoc'],
 	env: {

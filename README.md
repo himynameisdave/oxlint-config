@@ -80,12 +80,12 @@ export default defineConfig({
 Then lint:
 
 ```bash
-oxlint -c oxlint.config.ts --deny-warnings
+oxlint -c oxlint.config.ts
 ```
 
 ## Philosophy
 
-1. **Error, never warn.** A rule is either enforced or it's off. Warnings are noise that scrolls by unfixed forever, so run with `--deny-warnings` and nothing can.
+1. **Error, never warn.** A rule is either enforced or it's off. Warnings are noise that scrolls by unfixed forever, so `base` sets `denyWarnings` and nothing can. It also sets `reportUnusedDisableDirectives`, so a stale `oxlint-disable` comment is an error.
 2. **Explicit over implicit.** Every category is set to `"off"`; every active rule is listed by name. What's enforced is greppable, and rule-change diffs read like changelogs.
 3. **Comments are mandatory.** Every rule (on _or_ off) has a one-line comment saying _why_. If a decision can't justify itself in one line, it's not a decision yet.
 4. **Strict by default, escape hatches documented.** The base config assumes you want to be told. Common overrides are listed below, not baked in.
